@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetSentry | Security Operations</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">◈</div>
+            <span>NET<span class="purple">SENTRY</span></span>
+        </div>
+
+        <div class="side-label">COMMAND CENTER</div>
+
+<button class="nav-item" data-page="live">
+    <span>◉</span> Live Monitor
+</button>        <nav>
+            <button class="nav-item active" data-page="overview">
+                <span>◫</span> Overview
+            </button>
+            <button class="nav-item" data-page="packets">
+                <span>⌘</span> Packet Explorer
+            </button>
+            <button class="nav-item" data-page="threats">
+                <span>◉</span> Threat Intelligence
+            </button>
+            <button class="nav-item" data-page="reports">
+                <span>▤</span> Reports
+            </button>
+        </nav>
+
+        <div class="side-bottom">
+            <div class="engine-status">
+                <span class="pulse"></span>
+                ENGINE ONLINE
+            </div>
+            <div class="engine-detail">SCAPY ANALYSIS ENGINE</div>
+            <div class="side-footer">NETSENTRY / 2026</div>
+        </div>
+    </aside>
+
+    <main class="main-area">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">SECURITY OPERATIONS / <span id="crumb">OVERVIEW</span></div>
+                <h1 id="page-title">Network Overview</h1>
+            </div>
+
+            <div class="top-actions">
+                <div class="system-chip">
+                    <span class="pulse"></span> SYSTEM READY
+                </div>
+                <button class="refresh-btn" id="refresh">↻ Refresh</button>
+            </div>
+        </header>
+
+        <section class="page active-page" id="overview">
+
+            <div class="welcome-row">
+                <div>
+                    <h2>Network intelligence at a glance.</h2>
+                    <p>Monitor traffic patterns, inspect packets and investigate suspicious activity.</p>
+                </div>
+                <label class="upload-btn">
+                    ↑ Import capture
+                    <input type="file" id="capture-input" accept=".pcap,.pcapng" hidden>
+                </label>
+            </div>
+
+            <div class="metrics-grid">
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>TOTAL PACKETS</span><span class="metric-icon cyan">◫</span>
+                    </div>
+                    <div class="metric-number" id="total-packets">--</div>
+                    <div class="metric-foot">Captured frames</div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>IP PACKETS</span><span class="metric-icon purple">⌘</span>
+                    </div>
+                    <div class="metric-number" id="ip-packets">--</div>
+                    <div class="metric-foot">Analyzed packets</div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>TRAFFIC VOLUME</span><span class="metric-icon green">↗</span>
+                    </div>
+                    <div class="metric-number" id="traffic-size">--</div>
+                    <div class="metric-foot">Total captured bytes</div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>THREAT FINDINGS</span><span class="metric-icon red">◉</span>
+                    </div>
+                    <div class="metric-number" id="threat-count">--</div>
+                    <div class="metric-foot">Heuristic alerts</div>
+                </article>
+            </div>
+
+            <div class="dashboard-grid">
+
+                <article class="panel topology-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Network Activity Map</h3>
+                            <p>Observed source and destination relationships</p>
+                        </div>
+                        <span class="live-tag">CAPTURE VIEW</span>
+                    </div>
+                    <div class="network-visual" id="network-visual">
+                        <div class="network-center">
+                            <div class="center-ring">
+                                <span>◈</span>
+                            </div>
+                            <b>NETSENTRY</b>
+                            <small>ANALYSIS CORE</small>
+                        </div>
+                        <div class="network-node node-one"><i></i> SOURCE 01</div>
+                        <div class="network-node node-two"><i></i> SOURCE 02</div>
+                        <div class="network-node node-three"><i></i> DESTINATION</div>
+                        <svg class="network-lines" viewBox="0 0 600 300" preserveAspectRatio="none">
+                            <path d="M100 55 L300 150 L500 65"/>
+                            <path d="M100 245 L300 150 L500 245"/>
+                            <circle cx="300" cy="150" r="5"/>
+                        </svg>
+                    </div>
+                    <div class="topology-note">Illustrative relationship view · Based on loaded capture</div>
+                </article>
+
+                <article class="panel protocol-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Protocol Distribution</h3>
+                            <p>Packet composition</p>
+                        </div>
+                        <span class="panel-symbol">◉</span>
+                    </div>
+                    <div class="protocol-chart" id="protocol-chart"></div>
+                    <div class="protocol-legend" id="protocol-legend"></div>
+                </article>
+
+                <article class="panel traffic-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Destination Activity</h3>
+                            <p>Most frequently observed destinations</p>
+                        </div>
+                    </div>
+                    <div id="destination-chart" class="bar-chart"></div>
+                </article>
+
+                <article class="panel threat-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Threat Intelligence</h3>
+                            <p>Detection and investigation findings</p>
+                        </div>
+                        <span class="panel-symbol red">◉</span>
+                    </div>
+                    <div id="alert-list" class="alert-list"></div>
+                </article>
+
+            </div>
+
+            <article class="panel packet-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Packet Activity</h3>
+                        <p>Latest records from the analyzed capture</p>
+                    </div>
+                    <button class="text-btn" data-go="packets">View all packets →</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PACKET</th>
+                                <th>SOURCE</th>
+                                <th>DESTINATION</th>
+                                <th>PROTOCOL</th>
+                                <th>SIZE</th>
+                                <th>FLAGS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-packets"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+<section class="page" id="live">
+
+    <div class="welcome-row">
+        <div>
+            <h2>Live Network Monitor</h2>
+            <p>Monitor authorized network traffic through your wireless interface.</p>
+        </div>
+        <span class="live-tag" id="live-status">MONITOR OFFLINE</span>
+    </div>
+
+    <article class="panel full-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Capture Controls</h3>
+                <p>Interface: wlan0</p>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="upload-btn" id="start-live">
+                    ▶ Start Monitoring
+                </button>
+                <button class="refresh-btn" id="stop-live" disabled>
+                    ■ Stop Monitoring
+                </button>
+            </div>
+        </div>
+
+        <div class="metrics-grid">
+            <article class="metric-card">
+                <div class="metric-top">LIVE PACKETS</div>
+                <div class="metric-number" id="live-packets">0</div>
+                <div class="metric-foot">Captured packets</div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-top">TRAFFIC VOLUME</div>
+                <div class="metric-number" id="live-bytes">0 B</div>
+                <div class="metric-foot">Captured bytes</div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-top">ACTIVE SOURCES</div>
+                <div class="metric-number" id="live-sources">0</div>
+                <div class="metric-foot">Observed addresses</div>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-top">LIVE ALERTS</div>
+                <div class="metric-number" id="live-alerts">0</div>
+                <div class="metric-foot">Detection findings</div>
+            </article>
+        </div>
+    </article>
+
+    <article class="panel full-panel" style="margin-top:20px;">
+        <div class="panel-heading">
+            <div>
+                <h3>Live Protocol Statistics</h3>
+                <p>Protocol distribution from captured traffic</p>
+            </div>
+        </div>
+
+        <div id="live-protocols" class="protocol-legend">
+            Waiting for packets...
+        </div>
+    </article>
+
+    <article class="panel full-panel" style="margin-top:20px;">
+        <div class="panel-heading">
+            <div>
+                <h3>Live Packet Feed</h3>
+                <p>Most recently captured network packets</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>TIME</th>
+                        <th>SOURCE</th>
+                        <th>DESTINATION</th>
+                        <th>PROTOCOL</th>
+                        <th>SIZE</th>
+                    </tr>
+                </thead>
+
+                <tbody id="live-packet-feed">
+                    <tr>
+                        <td colspan="5">
+                            Start monitoring to see live packets.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="panel full-panel" style="margin-top:20px;">
+        <div class="panel-heading">
+            <div>
+                <h3>Live Threat Alerts</h3>
+                <p>Heuristic findings from live traffic</p>
+            </div>
+        </div>
+
+        <div id="live-alert-feed" class="alert-list">
+            <div class="empty-state">No live alerts yet.</div>
+        </div>
+    </article>
+
+</section>
+
+        <section class="page" id="packets">
+            <article class="panel full-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Packet Explorer</h3>
+                        <p>Inspect and filter packet records</p>
+                    </div>
+                    <select id="protocol-filter">
+                        <option value="ALL">All protocols</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PACKET</th><th>SOURCE</th><th>DESTINATION</th>
+                                <th>PROTOCOL</th><th>SOURCE PORT</th>
+                                <th>DESTINATION PORT</th><th>SIZE</th><th>FLAGS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-packets"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <section class="page" id="threats">
+            <article class="panel full-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Threat Intelligence Center</h3>
+                        <p>Heuristic detection results requiring investigation</p>
+                    </div>
+                </div>
+                <div id="all-alerts" class="alert-list"></div>
+                <div class="rule-note">
+                    <b>Detection methodology</b>
+                    <p>Sources sending SYN packets to five or more distinct destination ports are flagged for investigation. This is a heuristic signal, not proof of an attack.</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="page" id="reports">
+            <article class="panel full-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Analysis Reports</h3>
+                        <p>Export records from the currently loaded capture</p>
+                    </div>
+                    <button class="upload-btn" id="export-csv">↓ Export CSV</button>
+                </div>
+                <div id="report-summary" class="report-summary"></div>
+            </article>
+        </section>
+
+        <div class="toast" id="toast"></div>
+        <footer>NETSENTRY · NETWORK INTELLIGENCE PLATFORM <span>SCAPY / PYTHON</span></footer>
+    </main>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
